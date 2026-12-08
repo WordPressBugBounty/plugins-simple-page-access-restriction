@@ -1,3 +1,16 @@
+= Version 1.0.37 - December 8, 2026 =
+* Fix: Return valid JSON payload on 403 REST API responses for restricted posts
+
+= Version 1.0.36 - December 6, 2026 =
+* Fix: Prevent exclude_restricted_posts() from restricting non-search REST queries or overwriting existing meta_query clauses
+* Fix: Allow logged-in users to see restricted posts in search results
+* Fix: Load plugin textdomain on init for WordPress 6.7+ compatibility
+* Fix: Harden review notice dismissal with nonce and capability checks, and dismiss when clicking Post Review
+* Fix: Add capability check on metabox save and resolve PHP 8.x warnings on the Settings page
+* New: Add Access Restriction status column and filter dropdown on supported post type list tables
+* Cleanup: Remove deprecated website links, promo cards, newsletter signup box, and deactivation feedback modal
+* Test: WordPress version 7.1
+
 = Version 1.0.35 - February 17 2026 =
 * Fix: Refactor restriction functions
 * New: Add noindex and nofollow directives

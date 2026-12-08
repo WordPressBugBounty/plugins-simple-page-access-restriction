@@ -1,20 +1,20 @@
 <?php
 /**
  * Plugin Name:       Simple Page Access Restriction
- * Plugin URI:        https://www.pluginsandsnippets.com/downloads/simple-page-access-restriction/
+ * Plugin URI:        https://wordpress.org/plugins/simple-page-access-restriction/
  * Description:       This plugin offers a simple way to restrict visits to select pages only to logged-in users and allows for page redirection to a defined (login) page of your choice.
- * Version:           1.0.35
+ * Version:           1.0.37
  * Author:            Plugins & Snippets
- * Author URI:        https://www.pluginsandsnippets.com/
+ * Author URI:        https://profiles.wordpress.org/pluginsandsnippets/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       simple-page-access-restriction
  * Requires at least: 4.4
- * Tested up to:      6.9
+ * Tested up to:      7.1
  *
  * @package           Simple_Page_Access_Restriction
- * @author            PluginsandSnippets.com
- * @copyright         All rights reserved Copyright (c) 2022, PluginsandSnippets.com
+ * @author            Plugins & Snippets
+ * @copyright         All rights reserved Copyright (c) 2022, Plugins & Snippets
  *
  */
 
@@ -59,8 +59,6 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 				self::$instance = new Simple_Page_Access_Restriction();
 				self::$instance->setup_constants();
 				self::$instance->includes();
-				self::$instance->load_textdomain();
-				
 				self::$instance->hooks();
 
 				if ( is_admin() ) {
@@ -80,26 +78,16 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 		 */
 		private function setup_constants() {
 
-			// Plugin related constants
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_VER', '1.0.34' );
+			// Plugin related constants.
+			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_VER', '1.0.37' );
 			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_NAME', 'Simple Page Access Restriction' );
 			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_DIR', trailingslashit( plugin_dir_path( __FILE__ ) ) );
 			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_URL', plugin_dir_url( __FILE__ ) );
 			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_FILE', __FILE__ );
 
-			// Action links constants
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_DOCUMENTATION_URL', 'https://www.pluginsandsnippets.com/' );
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_OPEN_TICKET_URL', 'https://www.pluginsandsnippets.com/open-ticket/' );
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_SUPPORT_URL', 'https://www.pluginsandsnippets.com/support/' );
+			// Action links constants.
+			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_SUPPORT_URL', 'https://wordpress.org/support/plugin/simple-page-access-restriction/' );
 			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_REVIEW_URL', 'https://wordpress.org/plugins/simple-page-access-restriction/#reviews' );
-
-			// Licensing related constants
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_API_URL', 'https://www.pluginsandsnippets.com/' );
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_PURCHASES_URL', 'https://www.pluginsandsnippets.com/purchases/' );
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_STORE_PRODUCT_ID', 00 );
-
-			// Endpoint for Receiving Subscription Requests
-			define( 'SIMPLE_PAGE_ACCESS_RESTRICTION_SUBSCRIBE_URL', 'https://www.pluginsandsnippets.com/?ps-subscription-request=1' );
 		}
 
 		public static function get_admin_instance() {
@@ -141,6 +129,7 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 		 *
 		 */
 		private function hooks() {
+			add_action( 'init', array( $this, 'load_textdomain' ) );
 			add_action( 'init', array( $this, 'add_rest_api_filters' ) );
 			add_filter( 'pre_get_posts', array( $this, 'exclude_restricted_posts' ) );
 			add_action( 'send_headers', array( $this, 'on_send_headers' ) );
@@ -155,44 +144,55 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 		 * @return WP_Query The query.
 		 */
 		public function exclude_restricted_posts( $query ) {
-			// Check if the request is for the backend.
-			if ( is_admin() ) {
+			// Check if the request is for the backend or an allowed user.
+			if ( is_admin() || is_current_user_allowed() ) {
 				// Return the query.
 				return $query;
 			}
 
-			// Set the restrict.
+			// Set the restrict flag.
 			$restrict = false;
 
 			// Check if the request is for the main search query.
 			if ( $query->is_search && $query->is_main_query() ) {
-				// Set the restrict.
+				// Set the restrict flag.
 				$restrict = true;
 			}
 
-			// Check if the request is a REST request.
-			if ( defined( 'REST_REQUEST' ) && REST_REQUEST && isset( $query->query_vars['s'] ) ) {
-				// Set the restrict.
+			// Check if the request is a REST search request.
+			if ( defined( 'REST_REQUEST' ) && REST_REQUEST && ! empty( $query->query_vars['s'] ) ) {
+				// Set the restrict flag.
 				$restrict = true;
 			}
 
-			// Check the restrict.
+			// Check the restrict flag.
 			if ( $restrict ) {
-				// Set the meta_query.
-				$meta_query = array(
+				// Build the restriction meta query.
+				$restriction_query = array(
 					'relation' => 'OR',
 					array(
-						array(
-							'key'     => 'page_access_restricted',
-							'value'   => '0',
-							'compare' => '=',
-						),
+						'key'     => 'page_access_restricted',
+						'value'   => '0',
+						'compare' => '=',
 					),
 					array(
 						'key'     => 'page_access_restricted',
 						'compare' => 'NOT EXISTS',
 					),
 				);
+
+				// Get any existing meta query to avoid overwriting it.
+				$existing_meta_query = $query->get( 'meta_query' );
+
+				if ( is_array( $existing_meta_query ) && ! empty( $existing_meta_query ) ) {
+					$meta_query = array(
+						'relation' => 'AND',
+						$existing_meta_query,
+						$restriction_query,
+					);
+				} else {
+					$meta_query = $restriction_query;
+				}
 
 				// Set the query.
 				$query->set( 'meta_query', $meta_query );
@@ -252,8 +252,8 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 		 * @return array The arguments.
 		 */
 		public function filter_rest_query( $args ) {
-			// Set the meta query.
-			$meta_query = array(
+			// Build the restriction meta query.
+			$restriction_query = array(
 				'relation' => 'OR',
 				array(
 					'compare' => '!=',
@@ -266,14 +266,16 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 				),
 			);
 
-			// Check the args.
-			if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {
-				// Set the args.
-				$args['meta_query'] = array();
+			// Preserve any existing meta query clauses.
+			if ( isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) && ! empty( $args['meta_query'] ) ) {
+				$args['meta_query'] = array(
+					'relation' => 'AND',
+					$args['meta_query'],
+					$restriction_query,
+				);
+			} else {
+				$args['meta_query'] = $restriction_query;
 			}
-
-			// Set the args.
-			$args['meta_query'] = array_merge( $args['meta_query'], $meta_query );
 
 			// Return the args.
 			return $args;
@@ -289,8 +291,17 @@ if ( ! class_exists( 'Simple_Page_Access_Restriction' ) ) {
 		public function filter_rest_response( $response, $post ) {
 			// Check the post.
 			if ( is_post_restricted( $post->ID ) ) {
-				// Set the response.
-				$response = new WP_REST_Response( null, 403 );
+				// Return a valid JSON 403 error response.
+				$response = new WP_REST_Response(
+					array(
+						'code'    => 'rest_forbidden',
+						'message' => __( 'Sorry, you are not allowed to access this content.', 'simple-page-access-restriction' ),
+						'data'    => array(
+							'status' => 403,
+						),
+					),
+					403
+				);
 			}
 
 			// Return the response.

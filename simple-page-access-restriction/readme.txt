@@ -1,13 +1,13 @@
 === Simple Page Access Restriction ===
 
-Author URI: https://www.pluginsandsnippets.com
+Author URI: https://profiles.wordpress.org/pluginsandsnippets/
 Plugin URI: https://wordpress.org/plugins/simple-page-access-restriction/
-Contributors: pluginsandsnippets, dilipsakariya, siawa, napoleaofw
+Contributors: pluginsandsnippets
 Tags: page restrict, access restriction, page restriction, page redirect, page access restriction
 Requires at least: 4.4
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 5.6
-Stable Tag: 1.0.35
+Stable Tag: 1.0.37
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 This plugin offers a simple way to restrict visits to select pages only to logged-in users and allows for page redirection to an existing login page.
@@ -37,7 +37,7 @@ To restrict access to your pages to logged-in users only, simply open the respec
 
 The Simple Page Access Restriction Plugin allows you to easily restrict access to certain pages of your users' account, like a purchase history page, license or download pages to logged-in users only.
 
-If you face any problem installing and bringing this plugin to work, please contact us via [support](https://www.pluginsandsnippets.com/support/), and we will get back to you within 24 hours.
+If you face any problem installing and bringing this plugin to work, please reach out in the [WordPress.org support forum](https://wordpress.org/support/plugin/simple-page-access-restriction/).
 
 = What can the plugin be used for? =
 
@@ -49,19 +49,6 @@ Simple Page Access Restriction Plugin can easily restrict select My Account Page
 
 
 **Like this plugin?** Consider leaving a [5 star review](https://wordpress.org/support/plugin/simple-page-access-restriction/reviews/).
-
-We also provide additional plugins to enhance your Easy Digital Downloads (EDD) or WooCommerce (WOO) store. Checkout our other plugins:
-
-* [UpsellMaster](https://www.pluginsandsnippets.com/downloads/upsellmaster/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) automatically calculates suitable Upsell products in 1-click for each product.
-* [EDD Product Versions](https://www.pluginsandsnippets.com/downloads/edd-product-versions/?utm_source=docs&utm_medium=installation_tab&utm_content=documentation&utm_campaign=readme) enables product versioning for all of your products and allows you to (1) generate additional revenues from selling updated download versions (existing customers can even be offered a discount for upgrading their products) as an alternative to selling subscriptions and/or (2) simply add a comprehensive archive of old download versions for easy reference to your customers. Plugin increases the monetization and customer retention of your webshop.
-* [Freelancer Marketplace](https://www.pluginsandsnippets.com/downloads/freelancer-marketplace-plugin/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) plugin will help you build a freelancer marketplace for WordPress and Easy Digital Downloads.
-* [EDD Advanced Shortcodes](https://www.pluginsandsnippets.com/downloads/edd-advanced-shortcodes/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) provides additional shortcodes to enhance the functionality of your EDD store.
-* [EDD Landing Pages for Categories and Tags](https://www.pluginsandsnippets.com/downloads/edd-landing-pages-for-categories-and-tags/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) adds a text editor and an additional text field to your download category and tag pages.
-* [EDD Mailchimp Abandoned Cart WordPress Plugin](https://www.pluginsandsnippets.com/downloads/edd-mailchimp-abandoned-cart-wordpress-plugin/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) this plugin triggers email series in Mailchimp when customers abandon their carts. The plugin allows for recovering of lost sales and improves conversion.
-* [EDD FES Vendor Statistics](https://www.pluginsandsnippets.com/downloads/edd-fes-statistics/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) adds a page to the Vendor Dashboard to make it easier for the vendors to understand and monitor monthly commissions earned and payout status on their own.
-* [EDD Requests](https://www.pluginsandsnippets.com/downloads/edd-requests-plugin/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) this plugin helps you to trigger more engagement with your visitors by offering them a contact button on the download product and author page where they can quickly submit requests for assistance and upload attachments. Requests are added on tracking lists in the vendor and admin dashboards to ensure systematic follow-ups.
-* [EDD Custom Payment Status](https://www.pluginsandsnippets.com/downloads/edd-custom-payment-status/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) this plugin allows you to create custom payment statuses, which will be included in Earnings & Sales Reports.
-* [EDD Mailchimp Vendor Email Trigger](https://www.pluginsandsnippets.com/downloads/mailchimp-vendor-email-trigger/?utm_source=docs&utm_medium=description_tab&utm_content=documentation&utm_campaign=readme) this plugin allows triggering an email series in Mailchimp upon registration of new vendors.
 
 
 == Installation ==
@@ -111,10 +98,23 @@ Yes, you can define this on the Settings page before removing this plugin. But d
 
 = Where can I ask for help? =
 
-You may contact our [Support](https://www.pluginsandsnippets.com/contact/?utm_source=docs&utm_medium=faq_tab&utm_content=support&utm_campaign=readme) at any time.
+You may post a topic in the [WordPress.org support forum](https://wordpress.org/support/plugin/simple-page-access-restriction/) at any time.
 
 
 == Changelog ==
+= Version 1.0.37 - December 8, 2026 =
+* Fix: Return valid JSON payload on 403 REST API responses for restricted posts
+
+= Version 1.0.36 - December 6, 2026 =
+* Fix: Prevent exclude_restricted_posts() from restricting non-search REST queries or overwriting existing meta_query clauses
+* Fix: Allow logged-in users to see restricted posts in search results
+* Fix: Load plugin textdomain on init for WordPress 6.7+ compatibility
+* Fix: Harden review notice dismissal with nonce and capability checks, and dismiss when clicking Post Review
+* Fix: Add capability check on metabox save and resolve PHP 8.x warnings on the Settings page
+* New: Add Access Restriction status column and filter dropdown on supported post type list tables
+* Cleanup: Remove deprecated website links, promo cards, newsletter signup box, and deactivation feedback modal
+* Test: WordPress version 7.1
+
 = Version 1.0.35 - February 17 2026 =
 * Fix: Refactor restriction functions
 * New: Add noindex and nofollow directives
